@@ -7,6 +7,7 @@ from zope.i18n.locales import locales
 from bika.lims import api
 from bika.extras import is_installed
 from bika.extras.config import _
+from bika.extras.monkeys.analysisservice import default_first
 from senaite.app.listing.interfaces import IListingView
 from senaite.app.listing.interfaces import IListingViewAdapter
 from bika.lims.utils import get_link_for
@@ -157,9 +158,19 @@ class AnalysisServicesListingViewAdapter(object):
         hidden_value = _("Yes") if hidden else _("")
         item["Hidden"] = hidden_value
 
+        # Methods
+        methods = obj.getMethods()
+        if len(methods) > 1:
+            methods = default_first(methods, obj.getRawMethod(), api.get_uid)
+            item["Methods"] = ", ".join(map(api.get_title, methods))
+            item["replace"]["Methods"] = ", ".join(
+                get_link_for(method, css_class="link") for method in methods)
+
         # Instruments
         instruments = obj.getInstruments()
         if instruments:
+            instruments = default_first(
+                instruments, obj.getRawInstrument(), api.get_uid)
             titles = map(api.get_title, instruments)
             links = map(get_link_for, instruments)
             item["Instruments"] = ",".join(titles)

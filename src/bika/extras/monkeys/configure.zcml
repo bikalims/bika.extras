@@ -11,4 +11,20 @@
     replacement=".batch.getNumberOfSamples"
     order="1001" />
 
+  <monkey:patch
+    description="Show the default analysis service method first"
+    class="bika.lims.content.analysisservice.AnalysisService"
+    original="getRawMethods"
+    ignoreOriginal="True"
+    replacement=".analysisservice.getRawMethods"
+    order="1001" />
+
+  <monkey:patch
+    description="Show the default analysis service instrument first"
+    class="bika.lims.content.analysisservice.AnalysisService"
+    original="getRawInstruments"
+    ignoreOriginal="True"
+    replacement=".analysisservice.getRawInstruments"
+    order="1001" />
+
 </configure>
