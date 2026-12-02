@@ -21,13 +21,13 @@ class SampleTemplatesListingViewAdapter(object):
             return
         sample_point = [
             (
-                "SamplePointTitle",
+                "SamplePoint",
                 {"toggle": False, "sortable": False, "title": _("Sample Point")},
             )
         ]
         sample_type = [
             (
-                "SampleTypeTitle",
+                "SampleType",
                 {"toggle": False, "sortable": False, "title": _("Sample Type")},
             )
         ]
@@ -46,17 +46,12 @@ class SampleTemplatesListingViewAdapter(object):
                 {"toggle": False, "sortable": False, "title": _("Partitions")},
             )
         ]
-        self.listing.columns.update(sample_point)
-        self.listing.columns.update(sample_type)
-        self.listing.columns.update(composite)
-        self.listing.columns.update(lab_sample)
-        self.listing.columns.update(partitions)
-        for i in range(len(self.listing.review_states)):
-            self.listing.review_states[i]["columns"].append("SamplePointTitle")
-            self.listing.review_states[i]["columns"].append("SampleTypeTitle")
-            self.listing.review_states[i]["columns"].append("Composite")
-            self.listing.review_states[i]["columns"].append("LabSample")
-            self.listing.review_states[i]["columns"].append("Partitions")
+        for name, column in (sample_point + sample_type + composite
+                             + lab_sample + partitions):
+            self.listing.columns.setdefault(name, column)
+            for state in self.listing.review_states:
+                if name not in state["columns"]:
+                    state["columns"].append(name)
 
     def folder_item(self, obj, item, index):
         if not is_installed():
@@ -70,8 +65,8 @@ class SampleTemplatesListingViewAdapter(object):
             sample_point_title = sample_point.Title()
             sample_point_url = sample_point.absolute_url()
             sample_point_link = get_link(sample_point_url, sample_point_title)
-            item["SamplePointTitle"] = sample_point_title
-            item["replace"]["SamplePointTitle"] = sample_point_link
+            item["SamplePoint"] = sample_point_title
+            item["replace"]["SamplePoint"] = sample_point_link
 
         # Sample Type
         sample_type = obj.getSampleType()
@@ -79,8 +74,8 @@ class SampleTemplatesListingViewAdapter(object):
             sample_type_title = sample_type.Title()
             sample_type_url = sample_type.absolute_url()
             sample_type_link = get_link(sample_type_url, sample_type_title)
-            item["SampleTypeTitle"] = sample_type_title
-            item["replace"]["SampleTypeTitle"] = sample_type_link
+            item["SampleType"] = sample_type_title
+            item["replace"]["SampleType"] = sample_type_link
 
         # Composite
         composite = obj.getComposite()
