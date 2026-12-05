@@ -1,6 +1,12 @@
 <configure xmlns="http://namespaces.zope.org/zope"
            xmlns:browser="http://namespaces.zope.org/browser">
 
+    <subscriber
+            for="senaite.app.listing.interfaces.IListingView
+                 zope.interface.Interface"
+            provides="senaite.app.listing.interfaces.IListingViewAdapter"
+            factory=".setup.SetupTitleSortListingViewAdapter"/>
+
     <!-- client folder listing -->
     <subscriber
             for="bika.lims.browser.clientfolder.ClientFolderContentsView
