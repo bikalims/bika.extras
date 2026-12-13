@@ -83,7 +83,7 @@ class Sample_Types(BaseSampleTypes):
 
 
 class Sample_Points(WorksheetImporter):
-    """Import sample points and provision their missing dependencies.
+    """Import sample points, creating missing clients but never sample types.
 
     In addition to the regular SENAITE setup-data sheet, this accepts the
     compact four-column layout:
@@ -136,24 +136,16 @@ class Sample_Points(WorksheetImporter):
         cache[key] = client
         return client
 
-    def get_or_create_sample_type(self, title, catalog, cache):
-        key = title.lower()
-        if key in cache:
-            logger.info("Found cached Sample Type '%s'", title)
-            return cache[key]
-
-        brains = catalog(portal_type="SampleType", title=title)
-        if brains:
-            sample_type = brains[0].getObject()
-            logger.info("Found existing Sample Type '%s'", title)
-        else:
-            sample_type = api.create(
-                self.context.setup.sampletypes, "SampleType", title=title)
-            sample_type.reindexObject()
-            logger.info("Created missing Sample Type '%s'", title)
-
-        cache[key] = sample_type
-        return sample_type
+    def sample_types_by_title(self):
+        """Index existing types once, including those not yet catalogued."""
+        types = {}
+        for obj in self.context.setup.sampletypes.objectValues():
+            if obj.portal_type != "SampleType":
+                continue
+            key = _title_key(obj.Title())
+            # Never choose arbitrarily between types with the same title.
+            types[key] = None if key in types else obj
+        return types
 
     def get_sample_point_titles(self, folder, catalog, cache):
         """Return cached Sample Point titles below the supplied folder."""
@@ -182,7 +174,7 @@ class Sample_Points(WorksheetImporter):
         setup_catalog = getToolByName(self.context, SETUP_CATALOG)
         client_catalog = getToolByName(self.context, CLIENT_CATALOG)
         clients = {}
-        sample_types = {}
+        sample_types = None
         sample_points = {}
         startrow = 1 if self.is_compact_layout() else 3
 
@@ -230,9 +222,16 @@ class Sample_Points(WorksheetImporter):
             sample_point.setElevation(_as_text(row.get("Elevation", "")))
 
             if sample_type_title:
-                sample_type = self.get_or_create_sample_type(
-                    sample_type_title, setup_catalog, sample_types)
-                sample_point.setSampleTypes([sample_type])
+                if sample_types is None:
+                    sample_types = self.sample_types_by_title()
+                sample_type = sample_types.get(_title_key(sample_type_title))
+                if sample_type is not None:
+                    sample_point.setSampleTypes([sample_type])
+                else:
+                    logger.warning(
+                        "Sample Point '%s': no unique match for Sample Type "
+                        "'%s'. Leaving the point unrestricted.",
+                        title, sample_type_title)
 
             sample_point.reindexObject()
             titles.add(title_key)

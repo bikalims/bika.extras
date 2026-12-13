@@ -53,8 +53,34 @@ class TestRegistration(unittest.TestCase):
                                    "bika.extras", "uploaded")
         point, = [p for p in self.folder.objectValues()
                   if p.Title() == "Outlet"]
+        self.assertEqual([], point.getSampleTypes())
         registration = ISamplePointRegistration(point)
         self.assertEqual(u"123", registration.registration_number)
+
+    def test_only_link_existing_sample_types(self):
+        upgrade(self.portal.portal_setup)
+        types = self.portal.setup.sampletypes
+        existing = api.create(types, "SampleType", title="Pond Water")
+        api.create(types, "SampleType", title="Tank Water")
+        api.create(types, "SampleType", title="Tank  Water")
+        before = set(types.objectIds())
+        workbook = Workbook()
+        sheet = workbook.active
+        sheet.title = "Sample Points"
+        sheet.append(["Client", "Sample Point", "Registration number",
+                      "Sample Type"])
+        sheet.append(["", "Matched", "001", "pond water"])
+        sheet.append(["", "Ambiguous", "004", "Tank Water"])
+        sheet.append(["", "Partial", "002", "Pond"])
+        sheet.append(["", "Missing", "003", "Unknown type"])
+        Sample_Points(self.portal)(Loader(self.portal), workbook,
+                                   "bika.extras", "uploaded")
+        points = {p.Title(): p for p in self.folder.objectValues()}
+        self.assertEqual([existing], points["Matched"].getSampleTypes())
+        self.assertEqual([], points["Ambiguous"].getSampleTypes())
+        self.assertEqual([], points["Partial"].getSampleTypes())
+        self.assertEqual([], points["Missing"].getSampleTypes())
+        self.assertEqual(before, set(types.objectIds()))
 
     def test_listing_and_reports(self):
         from bika.coa.reportview import ReportView
