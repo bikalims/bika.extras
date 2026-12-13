@@ -1,0 +1,15 @@
+<configure xmlns="http://namespaces.zope.org/zope"
+           xmlns:plone="http://namespaces.plone.org/plone"
+           i18n_domain="bika.extras">
+  <include package="plone.behavior" file="meta.zcml" />
+  <plone:behavior
+      name="bika.extras.samplepoint_registration"
+      title="Sample Point Registration Number"
+      provides=".samplepoint.ISamplePointRegistration"
+      />
+  <subscriber
+      for="senaite.core.browser.controlpanel.samplepoints.view.SamplePointsView
+           zope.interface.Interface"
+      provides="senaite.app.listing.interfaces.IListingViewAdapter"
+      factory=".browser.listingview.samplepoints.SamplePointsListingAdapter"/>
+</configure>

@@ -35,4 +35,11 @@
      handler="bika.extras.upgrade.v01_00_004.upgrade"
      profile="bika.extras:default"/>
 
+ <genericsetup:upgradeStep
+     title="Enable Sample Point Registration Number"
+     source="1.0.4"
+     destination="1.0.5"
+     handler="bika.extras.upgrade.v01_00_005.upgrade"
+     profile="bika.extras:default"/>
+
 </configure>

@@ -225,7 +225,7 @@ class Sample_Points(WorksheetImporter):
                 title=title,
                 description=_as_text(row.get("description", "")),
             )
-            sample_point.setRegistrationNumber(registration_number)
+            sample_point.registration_number = registration_number
             sample_point.setComposite(self.to_bool(row.get("Composite", "")))
             sample_point.setElevation(_as_text(row.get("Elevation", "")))
 

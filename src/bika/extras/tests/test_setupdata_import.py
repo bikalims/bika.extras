@@ -128,7 +128,7 @@ class TestSampleTypeSetupDataImport(unittest.TestCase):
             ["title", "Prefix", "MinimumVolume", "RetentionPeriod"],
             ["Minimal type", "MT", "250 g", 30])
         self.assertFalse(sample_type.getHazardous())
-        self.assertEqual({"days": 30, "hours": 0, "minutes": 0},
+        self.assertEqual({"days": 30, "hours": 0, "minutes": 0, "seconds": 0},
                          sample_type.getRetentionPeriod())
 
     def test_explicit_optional_values_are_preserved(self):
@@ -139,7 +139,7 @@ class TestSampleTypeSetupDataImport(unittest.TestCase):
         self.assertTrue(sample_type.getHazardous())
         self.assertEqual("HZ", sample_type.getPrefix())
         self.assertEqual("10 ml", sample_type.getMinimumVolume())
-        self.assertEqual({"days": 7, "hours": 0, "minutes": 0},
+        self.assertEqual({"days": 7, "hours": 0, "minutes": 0, "seconds": 0},
                          sample_type.getRetentionPeriod())
 
 
@@ -328,6 +328,6 @@ class TestAnalysisServiceSetupDataImport(unittest.TestCase):
         self.assertEqual("0.05", service.getLowerDetectionLimit())
         self.assertEqual("1000", service.getUpperDetectionLimit())
         self.assertEqual(
-            "0.100000", service.getLowerLimitOfQuantification())
+            "0.1", service.getLowerLimitOfQuantification())
         self.assertEqual(
-            "900.000000", service.getUpperLimitOfQuantification())
+            "900", service.getUpperLimitOfQuantification())

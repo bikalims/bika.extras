@@ -11,6 +11,7 @@ from senaite.core.setuphandlers import setup_other_catalogs
 from bika.extras import _
 from bika.extras import PRODUCT_NAME
 from bika.extras import logger
+from bika.extras.samplepoint import enable_registration
 
 # Tuples of (catalog, index_name, index_attribute, index_type)
 INDEXES = [
@@ -56,7 +57,10 @@ def post_install(context):
 
 def uninstall(context):
     """Uninstall script"""
-    # Do something at the end of the uninstallation of this package.
+    from bika.extras.samplepoint import BEHAVIOR
+    fti = context.aq_inner.aq_parent.portal_types.get("SamplePoint")
+    if fti is not None and BEHAVIOR in fti.behaviors:
+        fti.behaviors = tuple(b for b in fti.behaviors if b != BEHAVIOR)
 
 
 def setup_catalogs(portal):
@@ -65,6 +69,7 @@ def setup_catalogs(portal):
 
 
 def setup(portal):
+    enable_registration(portal)
     setup = portal['setup']
     if not hasattr(setup, "CanChangeAnalysisKeyword"):
         setup.CanChangeAnalysisKeyword = False
