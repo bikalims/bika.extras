@@ -23,6 +23,9 @@ class SamplesListingViewAdapter(object):
         if not is_installed():
             return
 
+        if "getSampler" in self.listing.columns:
+            self.listing.columns["getSampler"]["toggle"] = False
+
         container = [("Container", {"toggle": False, "title": _("Container")})]
         self.listing.columns.update(container)
         specification = [
@@ -45,6 +48,7 @@ class SamplesListingViewAdapter(object):
         if not is_installed():
             return item
 
+        self.update_sampler(obj, item)
         full_object = api.get_object(obj)
         # Container
         container = full_object.getContainer()
@@ -83,3 +87,19 @@ class SamplesListingViewAdapter(object):
                 item["replace"]["ClientBatchID"] = batch_link
 
         return item
+
+    def update_sampler(self, obj, item):
+        """Show the stored sampler even when sampling is disabled."""
+        # Core may have prefilled the current user for an unsampled row.
+        sampler = obj.getSampler
+        item["getSampler"] = sampler or ""
+        if sampler:
+            item["replace"]["getSampler"] = self.listing.user_fullname(sampler)
+        else:
+            item["replace"].pop("getSampler", None)
+
+        # Keep Date Sampled and any unrelated inline editors intact.
+        for key in ("required", "allow_edit"):
+            if "getSampler" in item.get(key, []):
+                item[key] = [name for name in item[key] if name != "getSampler"]
+        item.get("choices", {}).pop("getSampler", None)
