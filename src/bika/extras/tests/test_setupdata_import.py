@@ -17,9 +17,11 @@ from plone.app.testing import TEST_USER_ID
 from senaite.core.tests.layers import BASE_TESTING
 from senaite.core.tests.layers import BASE_LAYER_FIXTURE
 
+from bika.extras.browser.overrides.setupdata import Analysis_Categories
 from bika.extras.browser.overrides.setupdata import Analysis_Services
 from bika.extras.browser.overrides.setupdata import Methods
 from bika.extras.browser.overrides.setupdata import Sample_Types
+from bika.extras.browser.overrides.setupdata import Supplier_Contacts
 
 
 class MethodSupplierLayer(PloneSandboxLayer):
@@ -43,6 +45,62 @@ class Loader(object):
 
     def __init__(self, context):
         self.context = context
+
+
+class TestDexteritySetupDataImport(unittest.TestCase):
+    layer = BASE_TESTING
+
+    def setUp(self):
+        self.portal = self.layer["portal"]
+        setRoles(self.portal, TEST_USER_ID, ["Manager"])
+
+    def import_rows(self, importer, headers, rows):
+        workbook = Workbook()
+        sheet = workbook.active
+        sheet.title = importer.__name__.replace("_", " ")
+        sheet.append(headers)
+        sheet.append(["Column descriptions"])
+        sheet.append(["Column types"])
+        for row in rows:
+            sheet.append(row)
+        importer(self.portal)(Loader(self.portal), workbook,
+                              "bika.extras", "uploaded")
+
+    def test_supplier_contact(self):
+        supplier = api.create(self.portal.setup.suppliers, "Supplier",
+                              title="Water Supplies")
+        self.import_rows(
+            Supplier_Contacts,
+            ["Supplier_Name", "Firstname", "Surname", "Username",
+             "Department", "JobTitle", "EmailAddress"],
+            [["Water Supplies", "Ada", "Smith", "asmith", "Sales",
+              "Manager", "ada@example.org"],
+             ["Water Supplies", ""]])
+        contact, = supplier.objectValues()
+        self.assertEqual("Ada", contact.firstname)
+        self.assertEqual("Smith", contact.surname)
+        self.assertEqual("asmith", contact.username)
+        self.assertEqual("Sales", contact.department)
+        self.assertEqual("Manager", contact.job_title)
+        self.assertEqual("ada@example.org", contact.EmailAddress)
+
+    def test_analysis_category(self):
+        setup = self.portal.setup
+        department = api.create(setup.departments, "Department",
+                                title="Water Quality")
+        self.import_rows(
+            Analysis_Categories,
+            ["title", "Department_title", "description", "comments", "SortKey"],
+            [["Salinity", "Water Quality", "Salt", "Check", 2.5],
+             ["Skipped", "Unknown department"]])
+        categories = [obj for obj in setup.analysiscategories.objectValues()
+                      if obj.Title() in ("Salinity", "Skipped")]
+        category, = categories
+        self.assertEqual("Salinity", category.Title())
+        self.assertEqual("Salt", category.Description())
+        self.assertEqual("Check", category.getComments())
+        self.assertEqual(department, category.getDepartment())
+        self.assertEqual(2.5, category.getSortKey())
 
 
 class TestSampleTypeSetupDataImport(unittest.TestCase):

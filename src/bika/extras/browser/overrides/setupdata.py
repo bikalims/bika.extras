@@ -490,28 +490,26 @@ class Analysis_Categories(WorksheetImporter):
         container = self.context.setup.analysiscategories
         bsc = getToolByName(self.context, SETUP_CATALOG)
         for row in self.get_rows(3):
-            department = None
-            if row.get('Department_title', None):
-                department = self.get_object(bsc, 'Department',
-                                             row.get('Department_title'))
-            sortKey = float(row.get("SortKey")) if row.get("SortKey") else 0.0
-            if row.get('title', None) and department:
-                obj = _createObjectByType("AnalysisCategory", container, tmpID())
-                obj.edit(
-                    title=row['title'],
-                    description=row.get('description', ''),
-                    )
-                obj.setDepartment(department)
-                obj.setSortKey(sortKey)
-                renameAfterCreation(obj)
-                notify(ObjectInitializedEvent(obj))
-            elif not row.get('title', None):
-                logger.warning("Error in in " + self.sheetname + ". Missing Title field")
-            elif not row.get('Department_title', None):
-                logger.warning("Error in " + self.sheetname + ". Department field missing.")
-            else:
-                logger.warning("Error in " + self.sheetname + ". Department "
-                               + row.get('Department_title') + "is wrong.")
+            title = _as_text(row.get("title"))
+            department_title = _as_text(row.get("Department_title"))
+            if not title or not department_title:
+                logger.warning("Missing title or department in %s",
+                               self.sheetname)
+                continue
+            department = self.get_object(bsc, "Department",
+                                         title=department_title)
+            if not department:
+                logger.warning("Unknown department %s in %s",
+                               department_title, self.sheetname)
+                continue
+            api.create(
+                container, "AnalysisCategory",
+                title=title,
+                description=_as_text(row.get("description")),
+                comments=_as_text(row.get("comments")),
+                department=department,
+                sort_key=float(row.get("SortKey") or 0.0),
+            )
 
 
 class Analysis_Services(WorksheetImporter):
@@ -1016,31 +1014,25 @@ class Reference_Definitions(WorksheetImporter):
 class Supplier_Contacts(WorksheetImporter):
 
     def Import(self):
-
-        bsc = getToolByName(self.context, 'senaite_catalog_setup')
+        bsc = getToolByName(self.context, SETUP_CATALOG)
         for row in self.get_rows(3):
-            if not row['Supplier_Name']:
+            supplier = _as_text(row.get("Supplier_Name"))
+            firstname = _as_text(row.get("Firstname"))
+            if not supplier or not firstname:
                 continue
-            if not row['Firstname']:
-                continue
-            folder = bsc(portal_type="Supplier",
-                         Title=row['Supplier_Name'])
+            folder = self.get_object(bsc, "Supplier", title=supplier)
             if not folder:
                 continue
-            folder = folder[0].getObject()
-            obj = _createObjectByType("SupplierContact", folder, tmpID())
-            obj.edit(
-                Firstname=row['Firstname'],
-                Surname=row.get('Surname', ''),
-                Username=row.get('Username'),
-                Department=row.get('Department'),
-                JobTitle=row.get('JobTitle')
+            contact = api.create(
+                folder, "SupplierContact",
+                firstname=firstname,
+                surname=_as_text(row.get("Surname")),
+                username=_as_text(row.get("Username")),
+                department=_as_text(row.get("Department")),
+                job_title=_as_text(row.get("JobTitle")),
             )
-            self.fill_contactfields(row, obj)
-            self.fill_addressfields(row, obj)
-            obj.unmarkCreationFlag()
-            renameAfterCreation(obj)
-            notify(ObjectInitializedEvent(obj))
+            self.fill_contactfields(row, contact)
+            self.fill_addressfields(row, contact)
 
 
 class Analysis_Profiles(WorksheetImporter):
