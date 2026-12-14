@@ -19,4 +19,32 @@
       directory="static"
       />
 
+  <adapter
+      name="workflow_action_unassign"
+      for="senaite.core.interfaces.IWorksheet bika.extras.interfaces.IBikaExtrasLayer"
+      factory=".worksheet.WorkflowActionUnassignAdapter"
+      provides="bika.lims.interfaces.IWorkflowActionAdapter"
+      permission="zope.Public" />
+
+  <browser:viewlet
+      for="*"
+      name="bika.extras.referencesamples.expiry"
+      manager="plone.app.layout.viewlets.interfaces.IAboveContent"
+      class=".referencesamples.ReferenceSampleExpiryViewlet"
+      permission="senaite.core.permissions.ManageReference"
+      layer="bika.extras.interfaces.IBikaExtrasLayer" />
+
+  <browser:page
+      for="bika.lims.interfaces.IReferenceSamplesFolder"
+      name="folder_view"
+      class=".referencesamples.ReferenceSamplesView"
+      permission="senaite.core.permissions.ManageReference"
+      layer="bika.extras.interfaces.IBikaExtrasLayer" />
+  <browser:page
+      for="senaite.core.interfaces.ISupplier"
+      name="reference_samples"
+      class=".referencesamples.SupplierReferenceSamplesView"
+      permission="zope2.View"
+      layer="bika.extras.interfaces.IBikaExtrasLayer" />
+
 </configure>

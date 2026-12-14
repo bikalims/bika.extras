@@ -27,4 +27,28 @@
     replacement=".analysisservice.getRawInstruments"
     order="1001" />
 
+  <monkey:patch
+    description="Handle missing sample type sticker settings"
+    class="senaite.core.content.sampletype.SampleType"
+    original="getAdmittedStickers"
+    ignoreOriginal="True"
+    replacement=".sampletype.getAdmittedStickers"
+    order="1001" />
+
+  <monkey:patch
+    description="Handle missing sample type sticker settings"
+    class="senaite.core.content.sampletype.SampleType"
+    original="getDefaultSmallSticker"
+    ignoreOriginal="True"
+    replacement=".sampletype.getDefaultSmallSticker"
+    order="1001" />
+
+  <monkey:patch
+    description="Handle missing sample type sticker settings"
+    class="senaite.core.content.sampletype.SampleType"
+    original="getDefaultLargeSticker"
+    ignoreOriginal="True"
+    replacement=".sampletype.getDefaultLargeSticker"
+    order="1001" />
+
 </configure>

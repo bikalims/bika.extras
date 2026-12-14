@@ -1,10 +1,8 @@
 # -*- coding: utf-8 -*-
 
-import tempfile
-import traceback
+from io import BytesIO
 
 import transaction
-from bika.lims import PMF
 from bika.lims import logger
 from bika.lims.interfaces import ISetupDataImporter
 from openpyxl import load_workbook
@@ -14,7 +12,6 @@ from senaite.core.catalog import CLIENT_CATALOG
 from senaite.core.catalog import SETUP_CATALOG
 from senaite.core.exportimport.load_setup_data import LoadSetupData as Base
 from zope.component import getAdapters
-from zope.component.hooks import getSite
 
 
 class LoadSetupData(Base):
@@ -22,7 +19,6 @@ class LoadSetupData(Base):
 
     def __call__(self):
         form = self.request.form
-        portal = getSite()
         workbook = None
 
         if ("setupexisting" in form and "existing" in form
@@ -33,27 +29,16 @@ class LoadSetupData(Base):
             path = "setupdata/%s/%s.xlsx" % (
                 self.dataset_name, self.dataset_name)
             filename = resource_filename(self.dataset_project, path)
-            try:
-                workbook = load_workbook(filename=filename)
-            except AttributeError:
-                print("")
-                print(traceback.format_exc())
-                print("Error while loading ", path)
+            workbook = load_workbook(filename=filename)
 
         elif ("setupfile" in form and "file" in form and form["file"]
               and "projectname" in form and form["projectname"]):
             self.dataset_project = form["projectname"]
-            tmp = tempfile.mktemp(suffix=".xlsx")
-            file_content = form["file"].read()
-            open(tmp, "wb").write(file_content)
-            workbook = load_workbook(filename=tmp)
+            workbook = load_workbook(BytesIO(form["file"].read()))
             self.dataset_name = "uploaded"
 
-        if not workbook:
-            message = PMF("File not found...")
-            self.context.plone_utils.addPortalMessage(message)
-            self.request.RESPONSE.redirect(portal.absolute_url() + "/import")
-            return
+        if workbook is None:
+            raise ValueError("Select a setup workbook to import.")
 
         adapters = [
             [name, adapter]
