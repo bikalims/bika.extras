@@ -6,6 +6,14 @@
        xmlns:five="http://namespaces.zope.org/five"
        i18n_domain="bika.extras">
 
+    <browser:page
+        for="Products.CMFPlone.interfaces.IPloneSiteRoot"
+        name="overview-controlpanel"
+        class=".overview.BikaOverviewControlPanel"
+        permission="plone.app.controlpanel.Overview"
+        layer="bika.extras.interfaces.IBikaExtrasLayer"
+        />
+
     <!-- Listing widget for Sample Template-->
     <browser:page
         for="*"
