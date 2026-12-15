@@ -1,8 +1,10 @@
 Changelog
 =========
 
-1.0.5 (unreleased)
+1.0.5 (2026-12-15)
 ------------------
+
+This release supports Ingwe 4.3 and Bika Aquaculture on SENAITE 2.7.
 
 - Add a Registration Number field to Sample Points and support it in
   imports and listings.
