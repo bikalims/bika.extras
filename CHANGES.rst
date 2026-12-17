@@ -1,6 +1,12 @@
 Changelog
 =========
 
+1.0.6 (unreleased)
+------------------
+
+- Separate worksheet titles (Appearance) and keyword editing (Analyses) in Dexterity Setup.
+- Leave batch receipt notifications to senaite.receivedemail.
+
 1.0.5 (2026-12-15)
 ------------------
 

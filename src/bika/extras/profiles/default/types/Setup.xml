@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<object name="Setup" meta_type="Dexterity FTI" purge="False">
+  <property name="behaviors" purge="False">
+    <element value="bika.extras.analysis_settings" />
+    <element value="bika.extras.worksheet_settings" />
+  </property>
+</object>

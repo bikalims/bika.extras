@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 
+from bika.extras.settings import analysis_settings
 from senaite.core.browser.form.adapters.analysisservice import (
     EditForm as EF
 )
@@ -12,11 +13,9 @@ class AnalysisServiceEditForm(EF):
         Writable if no active analyses exist with the given keyword
         """
 
-        try:
-            if self.context.bika_setup.CanChangeAnalysisKeyword:
-                return True
-        except AttributeError:
-            return False
+        settings = analysis_settings()
+        if settings and settings.can_change_analysis_keyword:
+            return True
 
         query = {
             "portal_type": "Analysis",

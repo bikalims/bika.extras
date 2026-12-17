@@ -22,14 +22,4 @@
              zcml:condition="installed bika.extras"
              factory=".supplier.SupplierSchemaModifier" />
 
-    <adapter name='bika.extras.batch'
-             provides="archetypes.schemaextender.interfaces.ISchemaExtender"
-             zcml:condition="installed bika.extras"
-             factory=".batch.BatchSchemaExtender"/>
-
-    <adapter name='bika.extras.bikasetup'
-             provides="archetypes.schemaextender.interfaces.ISchemaExtender"
-             zcml:condition="installed bika.extras"
-             factory=".bikasetup.BikaSetupSchemaExtender"/>
-
 </configure>

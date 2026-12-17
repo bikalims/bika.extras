@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 
+from bika.extras.settings import worksheet_settings
 from zope.component import adapts
 from zope.interface import implements
 
@@ -30,10 +31,8 @@ class WorksheetsListingViewAdapter(object):
         for review_state in self.listing.review_states:
             review_state["columns"].append("Instrument")
 
-        try:
-            if not self.context.bika_setup.WorksheetTitle:
-                return
-        except AttributeError:
+        settings = worksheet_settings()
+        if not settings or not settings.worksheet_title:
             return
 
         categories = [("Categories", {"toggle": False, "title": _("Categories")})]
@@ -51,10 +50,8 @@ class WorksheetsListingViewAdapter(object):
             item["Instrument"] = api.get_title(instrument)
             item["replace"]["Instrument"] = get_link_for(instrument)
 
-        try:
-            if not self.context.bika_setup.WorksheetTitle:
-                return item
-        except AttributeError:
+        settings = worksheet_settings()
+        if not settings or not settings.worksheet_title:
             return item
 
         item["Categories"] = ", ".join(obj.getAnalysesCategories or [])

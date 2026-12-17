@@ -42,4 +42,11 @@
      handler="bika.extras.upgrade.v01_00_005.upgrade"
      profile="bika.extras:default"/>
 
+ <genericsetup:upgradeStep
+     title="Move analysis settings to Dexterity Setup"
+     source="1.0.5"
+     destination="1.0.6"
+     handler="bika.extras.upgrade.v01_00_006.upgrade"
+     profile="bika.extras:default"/>
+
 </configure>

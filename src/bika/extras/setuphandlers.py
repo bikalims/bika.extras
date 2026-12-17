@@ -12,6 +12,8 @@ from bika.extras import _
 from bika.extras import PRODUCT_NAME
 from bika.extras import logger
 from bika.extras.samplepoint import enable_registration
+from bika.extras.settings import migrate_settings
+from plone.dexterity.schema import SCHEMA_CACHE
 
 # Tuples of (catalog, index_name, index_attribute, index_type)
 INDEXES = [
@@ -52,7 +54,9 @@ def setup_handler(context):
 
 def post_install(context):
     """Post install script"""
-    # Do something at the end of the installation of this package.
+    portal = context.aq_inner.aq_parent
+    SCHEMA_CACHE.invalidate(portal.portal_types["Setup"])
+    migrate_settings(portal)
 
 
 def uninstall(context):
@@ -71,10 +75,6 @@ def setup_catalogs(portal):
 def setup(portal):
     enable_registration(portal)
     setup = portal['setup']
-    if not hasattr(setup, "CanChangeAnalysisKeyword"):
-        setup.CanChangeAnalysisKeyword = False
-    if not hasattr(setup, "WorksheetTitle"):
-        setup.WorksheetTitle = False
 
     setup.title = _("Bika Setup")
     setup.reindexObject()

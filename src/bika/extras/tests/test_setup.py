@@ -56,6 +56,11 @@ class TestUninstall(unittest.TestCase):
         self.installer.uninstallProducts(['bika.extras'])
         setRoles(self.portal, TEST_USER_ID, roles_before)
 
+    def test_setup_behaviors_removed(self):
+        behaviors = self.portal.portal_types["Setup"].behaviors
+        self.assertNotIn("bika.extras.analysis_settings", behaviors)
+        self.assertNotIn("bika.extras.worksheet_settings", behaviors)
+
     def test_product_uninstalled(self):
         """Test if bika.extras is cleanly uninstalled."""
         self.assertFalse(self.installer.isProductInstalled(

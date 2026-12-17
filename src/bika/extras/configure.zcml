@@ -14,6 +14,18 @@
   <!--<includeDependencies package="." />-->
 
   <include file="permissions.zcml" />
+  <plone:behavior
+      name="bika.extras.analysis_settings"
+      title="Bika analysis settings"
+      provides=".settings.IAnalysisSettings"
+      factory=".settings.AnalysisSettings"
+      for="senaite.core.interfaces.ISetup" />
+  <plone:behavior
+      name="bika.extras.worksheet_settings"
+      title="Bika worksheet settings"
+      provides=".settings.IWorksheetSettings"
+      factory=".settings.WorksheetSettings"
+      for="senaite.core.interfaces.ISetup" />
   <include file="samplepoint.zcml" />
   <include package=".browser" />
   <include package=".extenders" />

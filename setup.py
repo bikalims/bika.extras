@@ -11,7 +11,7 @@ long_description = '\n\n'.join([
     open('CHANGES.rst').read(),
 ])
 
-version = "1.0.5"
+version = "1.0.6"
 
 setup(
     name='bika.extras',
